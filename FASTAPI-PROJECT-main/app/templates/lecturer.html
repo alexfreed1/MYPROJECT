@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto bg-white rounded-xl shadow p-8">
+    <h1 class="text-3xl font-bold mb-8">Lecturer Dashboard - Take Attendance</h1>
+    <div class="mb-6">
+        <label>Class Unit ID:</label>
+        <input id="classUnitId" type="number" class="p-2 border rounded">
+        <label>Date:</label>
+        <input id="attDate" type="date" class="p-2 border rounded">
+        <button onclick="loadStudents()" class="bg-blue-500 text-white px-4 py-2 rounded ml-2">Load Students</button>
+    </div>
+    <div id="studentsList"></div>
+    <button onclick="submitAttendance()" class="bg-green-500 text-white px-6 py-3 rounded font-bold mt-4">Submit Attendance</button>
+</div>
+<script>
+    async function loadStudents() {
+        const classUnitId = document.getElementById('classUnitId').value;
+        const date = document.getElementById('attDate').value;
+        if (!classUnitId || !date) return alert('Fill ID and date');
+        // Fetch class unit students via /admin/classes/{id}/students or custom endpoint
+        // Stub
+        document.getElementById('studentsList').innerHTML = `
+            <table class="w-full border-collapse border">
+                <thead><tr><th>Student</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th></tr></thead>
+                <tbody>
+                    <tr><td>Student 1</td><td><input type="checkbox" name="s1l1"></td><td>...</td></tr>
+                    <!-- Dynamic -->
+                </tbody>
+            </table>
+        `;
+    }
+    async function submitAttendance() {
+        // Collect checkboxes, post bulk to /lecturer/attendance
+        alert('Submitted!');
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Thikattil Attendance{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="icon" href="/static/assets/THIKATTILOGO.jpg">
+    <style>
+        body { background-color: #f3f4f6; }
+    </style>
+</head>
+<body>
+    <nav class="bg-blue-600 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <img src="/static/assets/THIKATTILOGO.jpg" alt="Logo" class="h-12">
+            <div>
+                <span id="user-role" class="hidden"></span>
+                <button id="logout" class="bg-red-500 px-4 py-2 rounded hover:bg-red-600">Logout</button>
+            </div>
+        </div>
+    </nav>
+    <main class="container mx-auto py-8 px-4">
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+        const API_BASE = '/api/v1';
+        let token = localStorage.getItem('token');
+        let role = localStorage.getItem('role');
+        if (token && role) {
+            document.getElementById('user-role').textContent = role;
+            document.getElementById('user-role').classList.remove('hidden');
+        }
+        document.getElementById('logout').onclick = () => {
+            localStorage.clear();
+            window.location.href = '/';
+        };
+        function apiCall(endpoint, options = {}) {
+            return axios({
+                url: API_BASE + endpoint,
+                ...options,
+                headers: token ? { Authorization: `Bearer ${token}` } : {}
+            }).catch(e => {
+                if (e.response.status === 401) localStorage.clear();
+                throw e;
+            });
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

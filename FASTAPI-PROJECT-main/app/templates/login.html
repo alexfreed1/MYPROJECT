@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden">
+    <div class="p-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-8 text-center">Login</h1>
+        <form id="loginForm">
+            <div class="mb-6">
+                <label class="block text-gray-700 text-sm font-bold mb-2">Role</label>
+                <select id="role" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="admin">Admin</option>
+                    <option value="trainer" selected>Lecturer</option>
+                    <option value="student">Student</option>
+                </select>
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-700 text-sm font-bold mb-2" id="userLabel">Username</label>
+                <input type="text" id="username" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+            </div>
+            <div class="mb-8">
+                <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                <input type="password" id="password" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+            </div>
+            <button type="submit" class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-bold hover:bg-blue-700 transition">Login</button>
+        </form>
+    </div>
+</div>
+<script>
+    document.getElementById('role').onchange = function() {
+        const label = document.getElementById('userLabel');
+        const username = document.getElementById('username');
+        if (this.value === 'student') {
+            label.textContent = 'Admission Number';
+            username.placeholder = 'e.g. STU001';
+        } else {
+            label.textContent = 'Username';
+            username.placeholder = 'e.g. admin1';
+        }
+    };
+    document.getElementById('loginForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const role = document.getElementById('role').value;
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        try {
+            const res = await apiCall(`/auth/login/${role}`, {
+                method: 'POST',
+                data: { username, password }
+            });
+            localStorage.setItem('token', res.data.access_token);
+            localStorage.setItem('role', role);
+            window.location.href = `/${role === 'trainer' ? 'lecturer' : role}`;
+        } catch (e) {
+            alert('Login failed: ' + (e.response?.data?.detail || e.message));
+        }
+    };
+</script>
+{% endblock %}

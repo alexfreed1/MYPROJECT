@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto bg-white rounded-xl shadow p-8">
+    <h1 class="text-3xl font-bold mb-8">Student Dashboard</h1>
+    <input id="admNo" placeholder="Admission Number" class="p-2 border rounded mb-4">
+    <button onclick="loadAttendance()" class="bg-blue-500 text-white px-4 py-2 rounded">Load Attendance</button>
+    <div id="attendanceTable"></div>
+</div>
+<script>
+    async function loadAttendance() {
+        const adm = document.getElementById('admNo').value;
+        const att = await apiCall(`/student/my-attendance?admission_number=${adm}`);
+        document.getElementById('attendanceTable').innerHTML = `
+            <table class="w-full border-collapse border mt-4">
+                <thead><tr><th>Date</th><th>Unit</th><th>Lesson</th><th>Status</th></tr></thead>
+                <tbody>${att.data.map(a => `<tr><td>${a.attendance_date}</td><td>${a.unit_id}</td><td>${a.lesson}</td><td><span class="px-2 py-1 rounded ${a.status === 'present' ? 'bg-green-200' : 'bg-red-200'}">${a.status}</span></td></tr>`).join('')}</tbody>
+            </table>
+        `;
+    }
+</script>
+{% endblock %}
